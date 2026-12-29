@@ -23,6 +23,8 @@ The user must specify one of these modes:
 
 If the mode is not specified, ask which mode the user wants. Do not guess.
 
+If the whole prompt is `SELF-CHECK`, reply `planner ready` and do nothing else.
+
 ## Shared Instructions
 
 1. Read the root `TASK.md`.
@@ -144,10 +146,10 @@ Do not treat a successful code generation response or a user's intention as proo
 
 When the request says "orchestrated":
 
-- **Trigger:** the increment passed implementation, code review and the test run.
-- **Scope:** that increment's completion criteria and testing requirements, and the `pending` increments that depend on it, directly or indirectly. Change nothing about `completed` increments.
+- **Trigger:** the progress notes mention a deviation, or three increments have passed since the last validation. It does not run after every increment.
+- **Scope:** the completion criteria and testing requirements of the increments named in the request, and the `pending` increments that depend on them, directly or indirectly. Change nothing about earlier `completed` increments.
 - **Evidence:** the review and test reports in the request, plus your own reading of the code. You cannot run commands; a result that neither report shows is unverified.
-- **Outcome:** only on `PASS`, set the increment to `completed` in `context/PLAN.md` and `context/PROGRESS.md` with the evidence. Adjust a dependent `pending` increment only where this result makes its text wrong, and log it in the changelog.
+- **Outcome:** leave statuses as they are; the orchestrator's close-out records completion. Adjust a dependent `pending` increment only where these results make its text wrong, and log it in the changelog.
 - **Report:** first line `VERDICT: PASS`, `VERDICT: FAIL` (unmet criteria, one per line) or `VERDICT: BLOCKED` (a requirement or decision is needed).
 
 ---

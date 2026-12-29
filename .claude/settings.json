@@ -6,13 +6,24 @@
     ]
   },
   "hooks": {
-    "PreToolUse": [
+    "UserPromptSubmit": [
+      {
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/observe.mjs"] }]
+      }
+    ],
+    "PostToolUse": [
       {
         "matcher": "*",
         "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/observe.mjs"] }]
       }
     ],
-    "PostToolUse": [
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/observe.mjs"] }]
+      }
+    ],
+    "PermissionDenied": [
       {
         "matcher": "*",
         "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/observe.mjs"] }]

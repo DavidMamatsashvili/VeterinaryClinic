@@ -1,29 +1,44 @@
 # Hooks
 
-`observe.mjs` handles four hooks registered in `.claude/settings.json`. It needs `node` on the path.
+`observe.mjs` handles the four required hooks and two extra ones, all registered in `.claude/settings.json`. It needs `node` on the path.
 
 | Hook | What it does |
 |---|---|
-| `PreToolUse` | Logs the call. Refuses a `git push` by a workflow agent, and an orchestrator write outside `.claude/logs/`. |
-| `PostToolUse` | Logs that the call completed. |
+| `UserPromptSubmit` | Opens a new Task block in `TOOLS_USED.md` with the submitted prompt. |
+| `PostToolUse` | Logs the agent and tool. |
 | `SubagentStop` | Logs the end of an agent run and rebuilds `TOOLS_USED.md`. |
 | `Stop` | Logs the end of a turn and rebuilds `TOOLS_USED.md`. |
+| `PostToolUseFailure` (extra) | Logs a call that ran and failed. |
+| `PermissionDenied` (extra) | Logs a call that auto mode denied. |
 
-The log is `.claude/logs/tool-use.jsonl`: time, session, event, agent, tool name and call ID. Tool inputs and outputs are never recorded. A call with no `PostToolUse` entry (failed, denied or interrupted) is counted as "Not completed".
+The log is `.claude/logs/tool-use.jsonl`. Tool inputs and outputs are never recorded. Prompts are recorded, with recognised secret patterns redacted; redaction cannot catch every secret, so do not paste one into a prompt. Neither file is tracked by Git.
 
-The hooks apply to every Claude Code session in this project, not only orchestrator runs. The refusals are a guard rail, not a sandbox: they match tool arguments, and a shell command can still write files.
+Failed calls and auto mode denials are recorded, without their arguments or error text. No hook is documented for a refusal by a permission rule or by you at a prompt, so those may be missing.
+
+These hooks only observe. They block nothing and apply to every Claude Code session in this project.
+
+## Coordinator guard
+
+`guard.mjs` is a `PreToolUse` hook in the frontmatter of `.claude/agents/orchestrator.md`, so it applies to the orchestrator alone. It allows reading, the four worker agents, writing `.claude/logs/orchestrator/run.md`, the orchestrator script and two read-only Git commands. Everything else is refused, and it grants no permission.
+
+Claude Code skips agent hooks until the workspace trust dialog has been accepted. The guard therefore leaves a marker, and pre-flight refuses to start work without a fresh one.
+
+It does not restrict the worker agents (`implementation` edits source by design) or the main session that runs the command.
 
 ## `TOOLS_USED.md`
 
-Written to `.claude/context/TOOLS_USED.md`, which is not tracked by Git. Its structure:
+Written to `.claude/context/TOOLS_USED.md`. Its structure:
 
 ```markdown
 # Tools used
 
-Sessions: 1. Subagent runs finished: 2.
+## Task 1 — 2026-12-30 09:00:00 UTC (session 1a2b3c4d)
 
-| Agent | Tool | Calls | Not completed |
-|---|---|---|---|
-| code-reviewer | Read | 4 | 0 |
-| test-runner | Bash | 6 | 1 |
+**Prompt:**
+
+> /run-orchestrator --check
+
+- 09:00:02 main: Read
+- 09:00:09 code-reviewer: finished (SubagentStop)
+- 09:00:15 turn ended (Stop)
 ```
