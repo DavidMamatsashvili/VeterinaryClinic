@@ -1,0 +1,96 @@
+# Environment files. Only non-secret examples and defaults are allowed back in.
+.env
+.env.*
+*.env
+!.env.example
+# Non-secret Vite default (backend address), needed to run the frontend from a clone.
+!frontend/.env.development
+
+# Secrets and local or deployment-specific settings
+secrets.json
+secrets.*.json
+credentials.json
+credentials.*.json
+appsettings.Local.json
+appsettings.*.local.json
+appsettings.Production.json
+appsettings.Staging.json
+.npmrc
+*.pubxml
+*.publishsettings
+
+# Keys and certificates
+*.pem
+*.key
+*.pfx
+*.p12
+*.p8
+*.crt
+*.cer
+*.snk
+*.kdbx
+id_rsa*
+id_ed25519*
+
+# Database files, backups and dumps
+*.mdf
+*.ldf
+*.ndf
+*.bak
+*.trn
+*.bacpac
+*.dacpac
+*.dump
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs and temporary files
+*.log
+logs/
+*.tmp
+*.temp
+*.swp
+*~
+
+# Uploaded files
+App_Data/
+uploads/
+
+# Build, test and dependency output
+bin/
+obj/
+TestResults/
+test-results/
+playwright-report/
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# QA, Playwright and MCP state; browser profiles and sign-in state
+.qa/
+.playwright-mcp/
+.auth/
+browser-profile*/
+storageState*.json
+*.auth.json
+*.har
+cookies.txt
+
+# Local agent and tool state
+.claude/settings.local.json
+.claude/logs/
+.claude/context/TOOLS_USED.md
+CLAUDE.local.md
+.codemie/
+
+# IDE and operating system
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.qa/secrets.env)",
+      "Edit(./.qa/secrets.env)"
+    ]
+  }
+}
