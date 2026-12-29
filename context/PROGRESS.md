@@ -37,6 +37,7 @@ Last updated: 2026-12-29
 | INC-18 | Appointment attachments | completed |
 | INC-19 | Pet photos | completed |
 | INC-20 | Vaccinations | completed |
+| INC-21 | Appointment list shows only results for the selected filters (BUG-008) | completed |
 
 ## Waiting on the user
 
@@ -525,6 +526,51 @@ No increment status changed. Details: `context/TASK3.md`, `context/qa/BUGS.md`, 
 - Fix BUG-008; decide and handle BUG-001.
 - One behaviour-preserving refactoring.
 - Final backend, frontend, end-to-end and browser verification, then final documentation and user review.
+
+### INC-21 — Appointment list shows only results for the selected filters (BUG-008)
+
+Status: completed (all gates passed). Attempt 1, 2026-12-30. BUG-008 is Fixed, not Verified.
+
+**Work performed**
+
+- The list's results are a component keyed by the request for the selected filters, with a "Loading..." indication. `useLoaded`, the backend and the API are unchanged; no dependency added.
+
+**Files**
+
+- `frontend/src/AppointmentList.tsx`, `frontend/src/Appointments.test.tsx`, `context/qa/BUGS.md`, `context/PLAN.md` (status), `context/PROGRESS.md`
+
+**Tests and checks**
+
+- Before the fix: 4 of the 6 new tests failed (loading and failure cases); the late-response and session-ended tests passed.
+- After it: `npm test` 94 passed; `npm run lint` and `npm run build` passed. Backend tests and `npm run e2e` not run.
+
+**Completion criteria**
+
+| Criterion | Evidence (`Appointments.test.tsx`) |
+|---|---|
+| Loading, including first load: indication, no rows or empty message | First-load and filter-loading tests |
+| Refused or failed: error only | Refused and broken-off tests |
+| Success: only its rows or "No appointments.", no earlier error or loading | Filter-loading, refused, broken-off and late-response tests |
+| Late earlier answer does not replace a later one | Late-response test |
+| Ended session returns to sign-in | Session-ended test |
+| Other screens using `useLoaded` unchanged | `useLoaded.ts` not changed; full frontend suite passed |
+
+Deviations: none
+
+**Gate results (orchestrator, 2026-12-30)**
+
+| Gate | Result |
+|---|---|
+| G1 Implementation | PASS (DONE) |
+| G2 Review | PASS |
+| G3 Tests | PASS: `dotnet build`; `dotnet test` 408 passed; `dotnet format`; `npm run build`; `npm test` 94 passed; `npm run lint`; `npm run e2e` 13 of 13 |
+| G4 Untouched | PASS |
+
+Forward validation was not due.
+
+**Remaining**
+
+- Browser verification by the user (delayed and aborted requests, screenshots). BUG-008 is Fixed, not Verified.
 
 ## History
 

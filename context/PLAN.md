@@ -574,7 +574,7 @@ Common to every increment: backend validation, backend authorization for each ne
 
 ### INC-21 — Appointment list shows only results for the selected filters (BUG-008)
 
-- **Status:** pending
+- **Status:** completed
 - **Goal:** The appointment table never shows rows from an earlier filter while the selected filters are loading or after their request fails.
 - **Requirements covered:** §5.2 table of appointments with filters. Source of the defect and expected behaviour: BUG-008 in `context/qa/BUGS.md`.
 - **Scope and outputs:** Frontend only: the appointment list (`frontend/src/AppointmentList.tsx`) and, if needed, `frontend/src/useLoaded.ts`; regression tests; the BUG-008 entry and summary row in `context/qa/BUGS.md`. Not included: backend or API changes, changes in behaviour of other screens that use `useLoaded`, a retry button, debouncing, caching, request cancellation or restyling.

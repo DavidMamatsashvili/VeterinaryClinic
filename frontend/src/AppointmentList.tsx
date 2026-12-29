@@ -12,7 +12,6 @@ function AppointmentList({ role, onSessionEnded }: { role: Role; onSessionEnded:
   const [filter, setFilter] = useState({ status: '', date: '', doctorId: '', pet: '' })
   const query = new URLSearchParams(Object.entries(filter).filter(([, value]) => value)).toString()
   const url = query ? `?${query}` : ''
-  const { data, errors } = useLoaded(() => listAppointments(url), url, onSessionEnded)
 
   return (
     <section className="page">
@@ -51,7 +50,20 @@ function AppointmentList({ role, onSessionEnded }: { role: Role; onSessionEnded:
           <input value={filter.pet} onChange={(e) => setFilter({ ...filter, pet: e.target.value })} />
         </label>
       </div>
+      {/* The key starts the results afresh, so that nothing of an earlier filter stays on screen. */}
+      <AppointmentResults key={url} url={url} onSessionEnded={onSessionEnded} />
+    </section>
+  )
+}
+
+/** The answer to the request for one set of filters. */
+function AppointmentResults({ url, onSessionEnded }: { url: string; onSessionEnded: () => void }) {
+  const { data, errors } = useLoaded(() => listAppointments(url), url, onSessionEnded)
+
+  return (
+    <>
       <Errors messages={errors} />
+      {!data && errors.length === 0 && <p className="loading">Loading...</p>}
       {data?.length === 0 && <p className="empty">No appointments.</p>}
       {data && data.length > 0 && (
         <div className="table-scroll">
@@ -83,7 +95,7 @@ function AppointmentList({ role, onSessionEnded }: { role: Role; onSessionEnded:
           </table>
         </div>
       )}
-    </section>
+    </>
   )
 }
 
