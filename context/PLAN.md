@@ -572,6 +572,27 @@ Common to every increment: backend validation, backend authorization for each ne
 - **Completion criteria:** The pet card lists that pet's vaccinations with dates, matching the source chosen in OQ-7.
 - **Testing requirements:** Correct pet and date, empty state, soft-deleted pet history, authorization; for derived data, cancelled appointments handled as decided.
 
+### INC-21 — Appointment list shows only results for the selected filters (BUG-008)
+
+- **Status:** pending
+- **Goal:** The appointment table never shows rows from an earlier filter while the selected filters are loading or after their request fails.
+- **Requirements covered:** §5.2 table of appointments with filters. Source of the defect and expected behaviour: BUG-008 in `context/qa/BUGS.md`.
+- **Scope and outputs:** Frontend only: the appointment list (`frontend/src/AppointmentList.tsx`) and, if needed, `frontend/src/useLoaded.ts`; regression tests; the BUG-008 entry and summary row in `context/qa/BUGS.md`. Not included: backend or API changes, changes in behaviour of other screens that use `useLoaded`, a retry button, debouncing, caching, request cancellation or restyling.
+- **Dependencies:** Increments: INC-08. Blocking questions: none.
+- **Implementation steps:**
+  1. Write the regression tests and confirm that the loading and failure tests fail without the fix.
+  2. Tie what the list displays to the request for the currently selected filters.
+  3. Record the result in `context/qa/BUGS.md`.
+- **Completion criteria:**
+  - While the request for the selected filters is unanswered, including the first load, a visible loading indication is shown, with no appointment rows and no "No appointments." message.
+  - If that request is refused or fails, the error is shown, with no appointment rows, no "No appointments." message and no loading indication.
+  - When it succeeds, only its rows are shown, or "No appointments." if there are none, and no earlier error or loading indication remains.
+  - An earlier request that answers late does not replace the result of a later one.
+  - A session that has ended still returns the user to sign-in.
+  - Other screens that use `useLoaded` behave as before.
+- **Testing requirements:** Vitest tests of the appointment list for a delayed filter request, a failed filter request, success after a failure, and out-of-order responses. Existing tests are not weakened. `npm test`, `npm run lint` and `npm run build` pass.
+- **Browser verification (after the run, not part of the orchestrator's gates):** In the QA environment, repeat BUG-008: as an administrator, delay and then abort the filtered `GET /api/appointments` while changing **Status**, and save one screenshot of each. BUG-008 is marked Verified only after this passes.
+
 ### 6.1 Requirement coverage
 
 | `TASK.md` requirement | Increments |
@@ -581,7 +602,7 @@ Common to every increment: backend validation, backend authorization for each ne
 | §2 Pet Owner linked to pets and appointments | INC-05, 08, 11 (no owner login, OQ-6) |
 | §4 Lifecycle and transition rules | INC-09, 15, 17 |
 | §5.1 Owners and pets | INC-04, 05, 11, 19, 20 |
-| §5.2 Appointments | INC-08, 09, 10, 12, 13, 15, 18 |
+| §5.2 Appointments | INC-08, 09, 10, 12, 13, 15, 18, 21 |
 | §5.3 Catalogs and staff | INC-03, 07 |
 | §5.4 Totals and payments | INC-12, 14 |
 | §5.5 Search | INC-06 |
@@ -622,6 +643,7 @@ Common to every increment: backend validation, backend authorization for each ne
 | Date | Change |
 |---|---|
 | 2026-12-28 | Initial proposed plan: 20 increments, open questions OQ-1 to OQ-30, assumptions A-1 to A-7. |
+| 2026-12-30 | Proposed INC-21 to fix BUG-008 (stale appointment rows while a filter loads or fails), status `pending`, awaiting the user's approval. No other increment changed. |
 | 2026-12-28 | The user defined the employee "rate" as a rating from 1 to 5 (OQ-12); renamed to `rating` and verified. Earlier entries keep the old wording. |
 | 2026-12-28 | Final review approved: §3.5 decisions recorded and implemented, review findings fixed, tests added. |
 | 2026-12-28 | The user approved continuing from INC-06 to INC-20 with sensible defaults (§3.4). All implemented and verified; status `completed`. |
