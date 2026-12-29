@@ -13,7 +13,8 @@ const commands = [
 ]
 
 export function refusal({ tool_name: tool, tool_input: args = {} }, root) {
-  if (['Read', 'Grep', 'Glob'].includes(tool)) return null
+  // SubagentHandback only returns the report to the caller; refusing it loses the report.
+  if (['Read', 'Grep', 'Glob', 'SubagentHandback'].includes(tool)) return null
   if (tool === 'Agent') {
     return workers.includes(args.subagent_type) ? null : `The orchestrator may only start: ${workers.join(', ')}.`
   }

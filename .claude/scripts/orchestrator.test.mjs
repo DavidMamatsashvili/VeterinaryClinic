@@ -20,6 +20,7 @@ import {
   unfinished,
 } from './orchestrator.mjs'
 import { refusal } from '../hooks/guard.mjs'
+import { record, report } from '../hooks/observe.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const claude = path.join(here, '..')
@@ -54,7 +55,7 @@ function repository(planned) {
 
 test('the real plan is parsed, and every increment is completed', () => {
   const increments = parsePlan(readFileSync(path.join(claude, '..', 'context', 'PLAN.md'), 'utf8'))
-  assert.equal(increments.length, 21)
+  assert.equal(increments.length, 22)
   assert.equal(selectWork(increments).result, 'NO_PENDING_WORK')
   assert.deepEqual(increments.find((i) => i.id === 'INC-12').dependencies, ['INC-07', 'INC-09', 'INC-11'])
 })
@@ -191,6 +192,36 @@ test('the hooks open a task block per prompt and record what followed, without t
   }
 })
 
+test('background notifications do not open a task block, and their activity stays with the prompt', () => {
+  const at = (event, extra) => ({ time: '2026-01-01T10:00:00.000Z', session: 's', event, agent: 'main', ...extra })
+  const prompt = (text) => at('UserPromptSubmit', { prompt: text })
+  const text = report([
+    prompt('\n\n<pasted_content id="x">\nReal request, mentioning <task-notification></pasted_content>'),
+    prompt('<task-notification>\n<task-id>a1</task-id>'),
+    prompt('<agent-message from="a1">\n[Subagent hand-back]'),
+    prompt('[SYSTEM NOTIFICATION - NOT USER INPUT]'),
+    at('PostToolUse', { agent: 'test-runner', tool: 'Bash' }),
+    prompt('/run-orchestrator --check'),
+  ])
+  assert.deepEqual(text.match(/^## Task \d+/gm), ['## Task 1', '## Task 2'])
+  assert.match(text, /Real request[\s\S]*test-runner: Bash[\s\S]*## Task 2/)
+  assert.doesNotMatch(text, /task-id|hand-back|SYSTEM NOTIFICATION/)
+})
+
+test('a missing or empty agent name is given a fallback', () => {
+  const agent = (input) => record(input, 't').agent
+  for (const agent_type of [undefined, '']) {
+    assert.equal(agent({ hook_event_name: 'SubagentStop', agent_type }), 'unnamed subagent')
+    assert.equal(agent({ hook_event_name: 'PostToolUse', agent_type }), 'main')
+  }
+  assert.equal(agent({ hook_event_name: 'SubagentStop', agent_type: 'planner' }), 'planner')
+  const old = report([
+    { time: '2026-01-01T10:00:00.000Z', session: 's', event: 'UserPromptSubmit', prompt: 'p' },
+    { time: '2026-01-01T10:00:01.000Z', session: 's', event: 'SubagentStop', agent: '' },
+  ])
+  assert.match(old, /unnamed subagent: finished \(SubagentStop\)/)
+})
+
 test('static: registered events, agent tools and command settings', () => {
   const read = (...parts) => readFileSync(path.join(claude, ...parts), 'utf8')
   const { hooks } = JSON.parse(read('settings.json'))
@@ -225,6 +256,7 @@ test('the guard lets the orchestrator coordinate and nothing else', () => {
     call('Bash', { command: `${script} commit INC-21 frontend/src/App.tsx "docs/A b.pdf"` }),
     call('Bash', { command: 'git status --porcelain -uall' }),
     call('Agent', { subagent_type: 'test-runner' }),
+    call('SubagentHandback', { message: 'RUN RESULT: CHECK' }),
   ]) assert.equal(allowed, null)
   for (const file of ['frontend/src/App.tsx', 'README.md', '.claude/logs/orchestrator/attempts.json', '.claude/logs/orchestrator/../../x', '.claude/hooks/guard.mjs']) {
     assert.ok(call('Write', { file_path: file }), file)

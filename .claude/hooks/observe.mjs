@@ -12,12 +12,17 @@ export function redact(text) {
   return patterns.reduce((result, p) => result.replace(new RegExp(p.source, `${p.flags}g`), '[redacted]'), text)
 }
 
+const unnamed = 'unnamed subagent'
+// Background results reach UserPromptSubmit too, but the user did not type them.
+const notification = /^\s*(<task-notification>|<agent-message\b|\[SYSTEM NOTIFICATION)/
+
 export function record(input, time) {
   return {
     time,
     session: input.session_id,
     event: input.hook_event_name,
-    agent: input.agent_type ?? 'main',
+    // A SubagentStop with no name is still a subagent, never the main session.
+    agent: input.agent_type || (input.hook_event_name === 'SubagentStop' ? unnamed : 'main'),
     ...(input.tool_name && { tool: input.tool_name }),
     ...(input.hook_event_name === 'UserPromptSubmit' && { prompt: redact(String(input.prompt ?? '')) }),
   }
@@ -31,7 +36,8 @@ const outcomes = {
   SubagentStop: (e) => `${e.agent}: finished (SubagentStop)`,
   Stop: () => 'turn ended (Stop)',
 }
-const line = (e) => `- ${e.time.slice(11, 19)} ${outcomes[e.event](e)}`
+// Entries logged before the fallback above may hold an empty name.
+const line = (e) => `- ${e.time.slice(11, 19)} ${outcomes[e.event]({ ...e, agent: e.agent || unnamed })}`
 
 // One block per submitted prompt, holding what its session did until that session's next prompt.
 export function report(entries) {
@@ -39,6 +45,7 @@ export function report(entries) {
   const current = new Map()
   for (const e of entries) {
     if (e.event === 'UserPromptSubmit') {
+      if (notification.test(e.prompt)) continue
       const task = { start: e, lines: [] }
       tasks.push(task)
       current.set(e.session, task)
