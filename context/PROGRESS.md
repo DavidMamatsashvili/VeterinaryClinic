@@ -1,6 +1,6 @@
 # Veterinary Clinic — Progress
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 ## Current state
 
@@ -9,7 +9,7 @@ Last updated: 2026-12-29
 - Git: baseline commit `655cf58` on `master`, pushed to GitHub (2026-12-29, user decision; it replaces the earlier local-only decision). Orchestrator work is on `feature/autonomous-orchestrator`, not pushed. Earlier entries below describe the repository before this.
 - Task 4 (autonomous orchestrator): agents, command, hooks and the `generate-changelog` skill are set up. No increment has been run through it; a demonstration increment needs the user's approval.
 - Tests (2026-12-29, Stage 2 checkpoint): build with 0 warnings, 408 backend tests, format check, 88 frontend tests, lint, production build and the 13-check end-to-end run all pass.
-- Task 3 (agents, MCP, QA): **in progress, not complete**. BUG-002 to BUG-007 verified, BUG-001 and BUG-008 open, no refactoring applied, no final verification. See `context/TASK3.md`.
+- Task 3 (agents, MCP, QA): **in progress, not complete**. BUG-002 to BUG-008 verified, BUG-001 open, no refactoring applied, no final verification. See `context/TASK3.md`.
 - Database: the `SQLEXPRESS` connection with Windows authentication works (R-11 checked). The development database `VeterinaryClinic` has all twelve migrations applied; on 2026-12-29 it held 2 employees, 2 owners and 3 appointments. The statement in `context/PLAN.md` §2 that the connection is untested is now out of date.
 
 ## Increment status
@@ -523,13 +523,13 @@ No increment status changed. Details: `context/TASK3.md`, `context/qa/BUGS.md`, 
 
 **Remaining work**
 
-- Fix BUG-008; decide and handle BUG-001.
+- Decide and handle BUG-001 (BUG-008 was fixed later in INC-21, below).
 - One behaviour-preserving refactoring.
 - Final backend, frontend, end-to-end and browser verification, then final documentation and user review.
 
 ### INC-21 — Appointment list shows only results for the selected filters (BUG-008)
 
-Status: completed (all gates passed). Attempt 1, 2026-12-30. BUG-008 is Fixed, not Verified.
+Status: completed (all gates passed). Attempt 1, 2026-12-30. BUG-008 was verified in the browser afterwards.
 
 **Work performed**
 
@@ -568,9 +568,9 @@ Deviations: none
 
 Forward validation was not due.
 
-**Remaining**
+**Browser verification (2026-12-30, after the run)**
 
-- Browser verification by the user (delayed and aborted requests, screenshots). BUG-008 is Fixed, not Verified.
+- Passed: delayed, aborted, late-response and successful filtering. Details and screenshots are in `context/qa/BUGS.md`, BUG-008.
 
 ## History
 

@@ -2,7 +2,7 @@
 
 ## 2026-12-30
 
-- INC-21 — Appointment list shows only results for the selected filters: it shows "Loading..." while they load and only the error if the request fails, instead of rows from an earlier filter (`744e83c`). Passed code review and automated tests. Browser verification is pending, so BUG-008 is Fixed, not Verified.
+- INC-21 — Appointment list shows only results for the selected filters: it shows "Loading..." while they load and only the error if the request fails, instead of rows from an earlier filter (`744e83c`). Passed code review and automated tests. Browser verification passed on 2026-12-30: BUG-008 is Verified.
 
 ## Baseline — 2026-12-29 (`655cf58`)
 
