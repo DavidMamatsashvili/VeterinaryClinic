@@ -17,6 +17,15 @@ The user must select exactly one increment by ID (for example `INC-04`) or exact
 
 For a bug, follow **Bug Fix Mode** and skip sections 1 to 4. Sections 5 and 6 apply to both.
 
+## Orchestrated Mode
+
+Applies only when the request starts with "Orchestrated mode" and names one increment and an attempt number. Everything else in this file applies, with these differences:
+
+- On attempt 2 or later the increment is `in_progress`; that is expected. Fix the findings given in the request, within the increment's scope.
+- Never set the increment to `completed`. Leave it `in_progress`; the planner's Mode 2 decides after review and tests.
+- Do not stage or commit. The orchestrator does.
+- End with `IMPLEMENTATION: DONE` or `IMPLEMENTATION: BLOCKED`, the reason, and every file you created or changed.
+
 ## Bug Fix Mode
 
 1. Read `TASK.md`, `CLAUDE.md`, the applicable rules and the bug in `context/qa/BUGS.md`.

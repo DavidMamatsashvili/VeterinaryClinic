@@ -11,6 +11,9 @@ This directory contains Claude Code agent definitions for the Veterinary Clinic 
 | `qa.md` | Tests the running application in the isolated QA environment and documents bugs. Fixes nothing. |
 | `test.md` | Finds test gaps and writes automated tests. Changes no application code. |
 | `refactor.md` | Proposes and applies behaviour-preserving cleanups, one approved item at a time. |
+| `orchestrator.md` | Coordinates pending increments end to end. Writes no code. |
+| `code-reviewer.md` | Read-only review of one increment's changes. |
+| `test-runner.md` | Runs build, tests, format and lint checks. Writes nothing. |
 
 Only agents that actually exist in this directory should be treated as available.
 
@@ -23,8 +26,25 @@ Only agents that actually exist in this directory should be treated as available
 | `qa` | Read, Grep, Glob, Write, Playwright MCP browser tools (no `evaluate` or `run_code_unsafe`) | `context/qa/QA_REPORT.md`, `BUGS.md`, evidence | No shell; read-only unless the user approves writes; cannot start the environment. |
 | `test` | Read, Grep, Glob, Edit, Write, Bash, PowerShell | Gap list or tests with results | Test files only. |
 | `refactor` | Read, Grep, Glob, Edit, Write, Bash, PowerShell | Candidate list or one change with checks | No behaviour change; no fixes. |
+| `orchestrator` | Agent, Read, Grep, Glob, Write, Bash | Run log, commits, run report | Writes only under `.claude/logs/`; never pushes. |
+| `code-reviewer` | Read, Grep, Glob | `PASS` or `FAIL` with findings | Read-only. |
+| `test-runner` | Read, Grep, Glob, Bash, PowerShell | `PASS`, `FAIL` or `BLOCKED` | Writes and fixes nothing. |
 
-Tool lists do not restrict which paths an agent can write, and the deny rule on `.qa/secrets.env` does not stop a shell from reading it. The write limits are instructions: check each run's changes against them.
+Tool lists do not restrict which paths an agent can write, and the deny rule on `.qa/secrets.env` does not stop a shell from reading it. The write limits are instructions, apart from the two refusals in `.claude/hooks/README.md`: check each run's changes against them.
+
+## Orchestrator Workflow
+
+`/run-orchestrator` (`--check` tests delegation and changes nothing):
+
+1. Pre-flight: pending work with completed dependencies, a `feature/` branch, a clean tree and a working environment.
+2. `implementation`.
+3. `code-reviewer` and `test-runner`, in parallel.
+4. Gates, then `planner` Mode 2.
+5. One commit per passed increment.
+
+A failed gate is retried at most three times, then `planner` Mode 3 is run and the run stops. After a successful run the `generate-changelog` skill updates `CHANGELOG.md`. Nothing is pushed.
+
+The attempt counter is `.claude/logs/orchestrator/attempts.json`. It persists between runs; only the user resets it, by deleting that file after resolving the blocker.
 
 ## Task 3 Workflow
 

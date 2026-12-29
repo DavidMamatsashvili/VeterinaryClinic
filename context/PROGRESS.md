@@ -6,7 +6,8 @@ Last updated: 2026-12-29
 
 - Planning: the plan in `context/PLAN.md` is implemented. Decisions after the final review are in its §3.5.
 - Implementation: **INC-01 to INC-20, INC-03A and the final-review fixes completed.**
-- Git: repository initialised at the project root on branch `main`. Nothing is staged or committed. The project is local only: the user will not commit, push or publish it (2026-12-28).
+- Git: baseline commit `655cf58` on `master`, pushed to GitHub (2026-12-29, user decision; it replaces the earlier local-only decision). Orchestrator work is on `feature/autonomous-orchestrator`, not pushed. Earlier entries below describe the repository before this.
+- Task 4 (autonomous orchestrator): agents, command, hooks and the `generate-changelog` skill are set up. No increment has been run through it; a demonstration increment needs the user's approval.
 - Tests (2026-12-29, Stage 2 checkpoint): build with 0 warnings, 408 backend tests, format check, 88 frontend tests, lint, production build and the 13-check end-to-end run all pass.
 - Task 3 (agents, MCP, QA): **in progress, not complete**. BUG-002 to BUG-007 verified, BUG-001 and BUG-008 open, no refactoring applied, no final verification. See `context/TASK3.md`.
 - Database: the `SQLEXPRESS` connection with Windows authentication works (R-11 checked). The development database `VeterinaryClinic` has all twelve migrations applied; on 2026-12-29 it held 2 employees, 2 owners and 3 appointments. The statement in `context/PLAN.md` §2 that the connection is untested is now out of date.

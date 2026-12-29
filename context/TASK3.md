@@ -82,7 +82,7 @@ The full table with sources is in `context/qa/QA_REPORT.md`, "Automated test res
 - QA starts read-only. Creating test records needs the user's approval.
 - No functional bug fix or refactoring until the user approves it; then one issue at a time. On 2026-12-29 the user approved BUG-002 to BUG-008, a decision on BUG-001, tests T-01 to T-07 and one low-risk refactoring.
 - Keep the xUnit, Vitest and `lifecycle.mjs` infrastructure. No `@playwright/test` without a concrete need.
-- Nothing is staged, committed or pushed.
+- Nothing is staged, committed or pushed. (Replaced on 2026-12-29: the user put the project on GitHub; see `context/PROGRESS.md`.)
 
 ## Changes
 
