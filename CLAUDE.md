@@ -33,7 +33,7 @@ If `PLAN.md` and `TASK.md` disagree, `TASK.md` wins; report the conflict.
 
 ## Coding Conventions
 
-- Follow the naming, formatting and patterns already in the repository. Until code exists, use standard C# and .NET conventions.
+- Follow the naming, formatting and patterns already in the repository, and standard C# and .NET conventions.
 - Prefer simple, maintainable solutions over unnecessary abstractions.
 - Make the smallest change that correctly solves the task.
 - Do not invent files, APIs, dependencies or commands. Verify them.
@@ -77,6 +77,12 @@ Frontend, from `frontend/`:
 | Browser QA environment | `npm run qa:init` once, then `npm run qa:start` / `npm run qa:stop` (http://localhost:5183) |
 
 Setup and configuration details are in `README.md`.
+
+## Orchestrator
+
+`/run-orchestrator` runs pending increments; the workflow is in `.claude/agents/README.md` and the hooks in `.claude/hooks/README.md`. Check its scripts with `node --test .claude/scripts/orchestrator.test.mjs`.
+
+`master` is the baseline. Orchestrated work happens on a `feature/` branch with one commit per increment. Never push or open a pull request without the user's approval.
 
 ## Development Practices
 

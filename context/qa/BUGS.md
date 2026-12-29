@@ -13,7 +13,7 @@ Format, severity and statuses are in `.claude/skills/qa-flows/SKILL.md`.
 | BUG-005 | S3 | Verified | |
 | BUG-006 | S3 | Verified | |
 | BUG-007 | S3 | Verified | Related photo upload and owner update not changed |
-| BUG-008 | S4 | Confirmed | Not started |
+| BUG-008 | S4 | Verified | |
 
 Sources of results in the entries: the `Results` lines are reported by the `implementation` agent, except where the main session says it reran them (backend 406 and 408). The frontend counts (70 to 88) were not rerun by the main session. The `FIX-BUG-*` screenshots were saved by the `qa` agent; only those of BUG-007 have been reviewed.
 
@@ -179,7 +179,7 @@ The entries below come from the 2026-12-29 write-mode run. It used synthetic dat
 
 ### BUG-008 — The appointment list keeps the previous rows while a new filter loads or fails
 - Severity: S4
-- Status: Confirmed, with a delayed and an aborted request
+- Status: Verified (fixed in INC-21). It was confirmed with a delayed and an aborted request.
 - Scenario: R07
 - Role and viewport: Administrator, default desktop
 - Steps:
@@ -189,4 +189,22 @@ The entries below come from the 2026-12-29 write-mode run. It used synthetic dat
 - Actual: the previous rows stay, with no loading sign; after the failure they stay under "The request failed. Try again." An older slow response does not overwrite a newer one.
 - Reproduced: 1 of 1 each
 - Evidence: `BUG-stale-rows-while-loading.png`, `BUG-stale-rows-after-failed-filter.png`
-- Resolution: not started.
+- Cause: the list kept the data of the last successful request while the request for the new filters was unanswered or after it failed.
+- Fix (frontend only, INC-21): the results are a separate component keyed by the request for the selected filters, so they start empty for each one. "Loading..." is shown until the answer arrives. `useLoaded` is unchanged.
+- Files: `frontend/src/AppointmentList.tsx`, `frontend/src/Appointments.test.tsx`
+- Regression tests (`Appointments.test.tsx`):
+  - "shows loading, and no rows or empty message, until the first request is answered"
+  - "shows no earlier rows while the selected filter is loading"
+  - "shows only the error when the filtered request is refused, and clears it on success"
+  - "shows only the error when the filtered request is broken off, and clears it on success" (simulated by an unreadable response)
+  - "keeps the result of the later filter when an earlier request answers late" (passed before the fix too)
+  - "returns to sign-in when the session has ended on a filtered request" (passed before the fix too)
+- Results (2026-12-30): before the fix 4 of the 6 new tests failed. After it, `npm test` 94 of 94, `npm run lint` and `npm run build` passed.
+- Browser verification (2026-12-30): **passed.** Run by the main session with Playwright MCP, not the `qa` agent, which cannot delay or abort requests. Isolated QA environment, `qa.admin`, synthetic data, default desktop viewport; screenshots 02 to 07 reviewed by the main session, then reviewed and approved by the user.
+  - Delayed `?status=Booking`: no rows, "Loading...", no empty message or error; after release, only the two Booking rows.
+  - Aborted `?status=Cancelled`: the error only; no rows, loading or empty message. A later successful filter cleared the error.
+  - Earlier request answered after a later one: only the later filter's row remained.
+  - Successful filter with no matches: "No appointments." only.
+  - Not repeated in the browser: the ended session and the other `useLoaded` screens, which rest on the automated tests.
+  - A first pass stopped partway because the test script left its abort rule in place; the results are from the complete rerun.
+  - Evidence: `VERIFY-BUG-008-01-unfiltered.png` to `VERIFY-BUG-008-07-empty-result.png`

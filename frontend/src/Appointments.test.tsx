@@ -111,6 +111,112 @@ it('filters the appointment list by status', async () => {
   expect(await screen.findByText('No appointments.')).toBeDefined()
 })
 
+/** Opens the list and keeps every filtered request waiting until the test answers it. */
+async function openListHoldingFilters() {
+  const fetchMock = stubBackend('Administrator', { 'GET /api/appointments': [visit] })
+  const reply = fetchMock.getMockImplementation()!
+  const waiting: ((response: Response) => void)[] = []
+  fetchMock.mockImplementation((url, init) =>
+    url.startsWith('/api/appointments?')
+      ? new Promise<Response>((resolve) => waiting.push(resolve))
+      : reply(url, init),
+  )
+  open('#/appointments')
+  await screen.findByRole('link', { name: '2030-01-02 10:00' })
+  return waiting
+}
+
+const rowLinks = () => screen.queryAllByRole('link', { name: /^2030-/ }).map((link) => link.textContent)
+const closedVisit = { ...visit, id: 6, startsAt: '2030-02-03T09:00:00', status: 'Closed' }
+const failure = 'The request failed. Try again.'
+
+it('shows loading, and no rows or empty message, until the first request is answered', async () => {
+  const fetchMock = stubBackend('Administrator', {})
+  const reply = fetchMock.getMockImplementation()!
+  const waiting: ((response: Response) => void)[] = []
+  fetchMock.mockImplementation((url, init) =>
+    url === '/api/appointments' ? new Promise<Response>((resolve) => waiting.push(resolve)) : reply(url, init),
+  )
+
+  open('#/appointments')
+
+  expect(await screen.findByText('Loading...')).toBeDefined()
+  expect(rowLinks()).toEqual([])
+  expect(screen.queryByText('No appointments.')).toBeNull()
+
+  await answer(waiting[0], [])
+  expect(screen.getByText('No appointments.')).toBeDefined()
+  expect(screen.queryByText('Loading...')).toBeNull()
+})
+
+it('shows no earlier rows while the selected filter is loading', async () => {
+  const waiting = await openListHoldingFilters()
+
+  change('Status', 'Closed')
+
+  expect(rowLinks()).toEqual([])
+  expect(screen.getByText('Loading...')).toBeDefined()
+  expect(screen.queryByText('No appointments.')).toBeNull()
+
+  await answer(waiting[0], [closedVisit])
+  expect(rowLinks()).toEqual(['2030-02-03 09:00'])
+  expect(screen.queryByText('Loading...')).toBeNull()
+})
+
+it.each([
+  ['refused', (resolve: (response: Response) => void) => answer(resolve, { title: 'Not now.' }, 409), 'Not now.'],
+  [
+    'broken off',
+    // A body that cannot be read fails the request, as an aborted one does.
+    async (resolve: (response: Response) => void) => {
+      resolve(new Response('', { status: 200 }))
+      await settle()
+    },
+    failure,
+  ],
+])('shows only the error when the filtered request is %s, and clears it on success', async (_, fail, message) => {
+  const waiting = await openListHoldingFilters()
+
+  change('Status', 'Closed')
+  await fail(waiting[0])
+
+  expect(screen.getByText(message)).toBeDefined()
+  expect(rowLinks()).toEqual([])
+  expect(screen.queryByText('No appointments.')).toBeNull()
+  expect(screen.queryByText('Loading...')).toBeNull()
+
+  change('Status', 'Paid')
+  expect(screen.queryByText(message)).toBeNull()
+  expect(screen.getByText('Loading...')).toBeDefined()
+
+  await answer(waiting[1], [closedVisit])
+  expect(rowLinks()).toEqual(['2030-02-03 09:00'])
+  expect(screen.queryByText(message)).toBeNull()
+  expect(screen.queryByText('Loading...')).toBeNull()
+})
+
+it('keeps the result of the later filter when an earlier request answers late', async () => {
+  const waiting = await openListHoldingFilters()
+
+  change('Status', 'Closed')
+  change('Status', 'Paid')
+  await answer(waiting[1], [])
+  await answer(waiting[0], [closedVisit])
+
+  expect(screen.getByText('No appointments.')).toBeDefined()
+  expect(rowLinks()).toEqual([])
+  expect(screen.queryByText('Loading...')).toBeNull()
+})
+
+it('returns to sign-in when the session has ended on a filtered request', async () => {
+  const waiting = await openListHoldingFilters()
+
+  change('Status', 'Closed')
+  await answer(waiting[0], {}, 401)
+
+  expect(await screen.findByRole('button', { name: 'Sign in' })).toBeDefined()
+})
+
 it('lets an administrator start a booking from the appointment list', async () => {
   stubBackend('Administrator', {
     'GET /api/appointments': [],

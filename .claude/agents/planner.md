@@ -23,6 +23,8 @@ The user must specify one of these modes:
 
 If the mode is not specified, ask which mode the user wants. Do not guess.
 
+If the whole prompt is `SELF-CHECK`, reply `planner ready` and do nothing else.
+
 ## Shared Instructions
 
 1. Read the root `TASK.md`.
@@ -140,6 +142,16 @@ Validate actual implementation outcomes against the requirements and plan, then 
 
 Do not treat a successful code generation response or a user's intention as proof that an increment is complete. If you cannot inspect or verify something, state that limitation.
 
+## Orchestrated Forward Validation
+
+When the request says "orchestrated":
+
+- **Trigger:** the progress notes mention a deviation, or three increments have passed since the last validation. It does not run after every increment.
+- **Scope:** the completion criteria and testing requirements of the increments named in the request, and the `pending` increments that depend on them, directly or indirectly. Change nothing about earlier `completed` increments.
+- **Evidence:** the review and test reports in the request, plus your own reading of the code. You cannot run commands; a result that neither report shows is unverified.
+- **Outcome:** leave statuses as they are; the orchestrator's close-out records completion. Adjust a dependent `pending` increment only where these results make its text wrong, and log it in the changelog.
+- **Report:** first line `VERDICT: PASS`, `VERDICT: FAIL` (unmet criteria, one per line) or `VERDICT: BLOCKED` (a requirement or decision is needed).
+
 ---
 
 # Mode 3 — Escalation / Re-scoping
@@ -170,6 +182,10 @@ Reassess an increment that is blocked, repeatedly failing, too large, or based o
 7. Explain the root cause, the proposed adjustment, its consequences, and the next recommended action.
 
 Do not hide failed attempts or rewrite history. Preserve completed work and record significant plan changes in the changelog.
+
+## Orchestrated Escalation
+
+When the request says "orchestrated", the trigger is an open circuit breaker (the first attempt and three retries failed) or a blocker. Use the findings of every attempt. Set the increment to `blocked` and record the root cause in `context/PROGRESS.md`. Write the change you recommend as a proposal there and in your report: do not split, reorder or rewrite increments, and do not touch requirements, until the user approves.
 
 ## Final Response
 

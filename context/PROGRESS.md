@@ -1,14 +1,16 @@
 # Veterinary Clinic — Progress
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 ## Current state
 
 - Planning: the plan in `context/PLAN.md` is implemented. Decisions after the final review are in its §3.5.
-- Implementation: **INC-01 to INC-20, INC-03A and the final-review fixes completed.**
-- Git: repository initialised at the project root on branch `main`. Nothing is staged or committed. The project is local only: the user will not commit, push or publish it (2026-12-28).
-- Tests (2026-12-29, Stage 2 checkpoint): build with 0 warnings, 408 backend tests, format check, 88 frontend tests, lint, production build and the 13-check end-to-end run all pass.
-- Task 3 (agents, MCP, QA): **in progress, not complete**. BUG-002 to BUG-007 verified, BUG-001 and BUG-008 open, no refactoring applied, no final verification. See `context/TASK3.md`.
+- Implementation: **INC-01 to INC-21, INC-03A and the final-review fixes completed.**
+- Git: baseline commit `655cf58` on `master`, pushed to GitHub (2026-12-29, user decision; it replaces the earlier local-only decision). Orchestrator work is on `feature/autonomous-orchestrator`, not pushed. Earlier entries below describe the repository before this.
+- Task 4 (autonomous orchestrator): agents, command, hooks and the `generate-changelog` skill are set up. INC-21 was run through it as the demonstration (2026-12-30): implementation completed on attempt 1, the review and test gates passed, and it was committed as `744e83c`. The orchestrator's final report was not delivered; these results are from its run log and Git. The cause, the guard refusing `SubagentHandback`, was fixed in `8dc351d` and checked with `--check`; no full run has completed since.
+- Clean checkout (2026-12-30, `eae0ba6`): passed. A fresh clone built, migrated a new database and started; 408 backend, 94 frontend and 18 orchestrator tests, format, lint, 13 end-to-end checks and 15 smoke checks passed. Database and first-administrator settings came from environment variables.
+- Tests (2026-12-30, INC-21 run): build, 408 backend tests, format check, 94 frontend tests, lint, production build and the 13-check end-to-end run all passed. The earlier Stage 2 checkpoint (2026-12-29) had 88 frontend tests.
+- Task 3 (agents, MCP, QA): **in progress, not complete**. BUG-002 to BUG-008 verified, BUG-001 open, no refactoring applied, no final verification. See `context/TASK3.md`.
 - Database: the `SQLEXPRESS` connection with Windows authentication works (R-11 checked). The development database `VeterinaryClinic` has all twelve migrations applied; on 2026-12-29 it held 2 employees, 2 owners and 3 appointments. The statement in `context/PLAN.md` §2 that the connection is untested is now out of date.
 
 ## Increment status
@@ -36,6 +38,7 @@ Last updated: 2026-12-29
 | INC-18 | Appointment attachments | completed |
 | INC-19 | Pet photos | completed |
 | INC-20 | Vaccinations | completed |
+| INC-21 | Appointment list shows only results for the selected filters (BUG-008) | completed |
 
 ## Waiting on the user
 
@@ -521,9 +524,54 @@ No increment status changed. Details: `context/TASK3.md`, `context/qa/BUGS.md`, 
 
 **Remaining work**
 
-- Fix BUG-008; decide and handle BUG-001.
+- Decide and handle BUG-001 (BUG-008 was fixed later in INC-21, below).
 - One behaviour-preserving refactoring.
 - Final backend, frontend, end-to-end and browser verification, then final documentation and user review.
+
+### INC-21 — Appointment list shows only results for the selected filters (BUG-008)
+
+Status: completed (all gates passed). Attempt 1, 2026-12-30. BUG-008 was verified in the browser afterwards.
+
+**Work performed**
+
+- The list's results are a component keyed by the request for the selected filters, with a "Loading..." indication. `useLoaded`, the backend and the API are unchanged; no dependency added.
+
+**Files**
+
+- `frontend/src/AppointmentList.tsx`, `frontend/src/Appointments.test.tsx`, `context/qa/BUGS.md`, `context/PLAN.md` (status), `context/PROGRESS.md`
+
+**Tests and checks**
+
+- Before the fix: 4 of the 6 new tests failed (loading and failure cases); the late-response and session-ended tests passed.
+- After it: `npm test` 94 passed; `npm run lint` and `npm run build` passed. Backend tests and `npm run e2e` not run.
+
+**Completion criteria**
+
+| Criterion | Evidence (`Appointments.test.tsx`) |
+|---|---|
+| Loading, including first load: indication, no rows or empty message | First-load and filter-loading tests |
+| Refused or failed: error only | Refused and broken-off tests |
+| Success: only its rows or "No appointments.", no earlier error or loading | Filter-loading, refused, broken-off and late-response tests |
+| Late earlier answer does not replace a later one | Late-response test |
+| Ended session returns to sign-in | Session-ended test |
+| Other screens using `useLoaded` unchanged | `useLoaded.ts` not changed; full frontend suite passed |
+
+Deviations: none
+
+**Gate results (orchestrator, 2026-12-30)**
+
+| Gate | Result |
+|---|---|
+| G1 Implementation | PASS (DONE) |
+| G2 Review | PASS |
+| G3 Tests | PASS: `dotnet build`; `dotnet test` 408 passed; `dotnet format`; `npm run build`; `npm test` 94 passed; `npm run lint`; `npm run e2e` 13 of 13 |
+| G4 Untouched | PASS |
+
+Forward validation was not due.
+
+**Browser verification (2026-12-30, after the run)**
+
+- Passed: delayed, aborted, late-response and successful filtering. Details and screenshots are in `context/qa/BUGS.md`, BUG-008.
 
 ## History
 

@@ -2,7 +2,7 @@
 
 Tracks the AI SDLC Task 3 assignment. It is not a product increment; `context/PLAN.md` is unaffected.
 
-**Status (2026-12-29): not complete.** The Stage 2 checkpoint passed. BUG-001 and BUG-008 are not fixed, no refactoring has been applied, and the final verification has not been run.
+**Status (2026-12-30): not complete.** The Stage 2 checkpoint passed. BUG-008 was since fixed and verified (INC-21). BUG-001 is not fixed, no refactoring has been applied, and the final verification has not been run.
 
 ## Requirements
 
@@ -21,7 +21,7 @@ Tracks the AI SDLC Task 3 assignment. It is not a product increment; `context/PL
 | R1 | Done | `qa`, `test` and `refactor` agents and the adapted `implementation` agent in `.claude/agents/`, listed with tools and limits in its `README.md` | — |
 | R2 | Done | Playwright MCP, below; `.mcp.json`; `README.md`, "Browser QA with Playwright MCP" | — |
 | R3 | Partly | `qa`, `test` and `implementation` ran and produced results | `refactor` has only analyzed; it has made no improvement |
-| R4 | Partly | W01–W13 run; 8 bugs documented; BUG-002 to BUG-007 verified, each with regression tests (`context/qa/`) | BUG-008; BUG-001 |
+| R4 | Partly | W01–W13 run; 8 bugs documented; BUG-002 to BUG-008 verified, each with regression tests (`context/qa/`) | BUG-001 |
 | R5 | Partly | Stage 2 checkpoint: build, 408 backend, 88 frontend, lint, format, 13 of 13 end to end; affected scenarios repeated for BUG-002 to BUG-007 | Repeat after the remaining changes; full browser pass, mobile width, user review |
 
 ## Agents and their contributions
@@ -56,7 +56,7 @@ Details are in `context/qa/BUGS.md`.
 | BUG-005 | Doctor form on finished appointments | Verified |
 | BUG-006 | Inactive doctor shows as "Not assigned" | Verified |
 | BUG-007 | An edit overlapping archiving changes the archived pet | Verified |
-| BUG-008 | Stale rows while a filter loads or fails | Confirmed, not started |
+| BUG-008 | Stale rows while a filter loads or fails | Verified (INC-21) |
 
 ## Test results
 
@@ -71,7 +71,7 @@ The full table with sources is in `context/qa/QA_REPORT.md`, "Automated test res
 ## Interrupted and unfinished
 
 - **Refactoring:** not started. The user requires at least one behaviour-preserving refactoring by the `refactor` agent, with the same tests run before and after.
-- **Final verification:** to be run after BUG-008, BUG-001 and the refactoring. The Stage 2 checkpoint covers the state before them.
+- **Final verification:** to be run after BUG-001 and the refactoring. The Stage 2 checkpoint covers the state before them.
 - **Open decision:** whether a veterinarian should still open their own cancelled visit. Current behaviour is kept (`QA_REPORT.md`).
 
 ## Safeguards (user, 2026-12-29)
@@ -82,7 +82,7 @@ The full table with sources is in `context/qa/QA_REPORT.md`, "Automated test res
 - QA starts read-only. Creating test records needs the user's approval.
 - No functional bug fix or refactoring until the user approves it; then one issue at a time. On 2026-12-29 the user approved BUG-002 to BUG-008, a decision on BUG-001, tests T-01 to T-07 and one low-risk refactoring.
 - Keep the xUnit, Vitest and `lifecycle.mjs` infrastructure. No `@playwright/test` without a concrete need.
-- Nothing is staged, committed or pushed.
+- Nothing is staged, committed or pushed. (Replaced on 2026-12-29: the user put the project on GitHub; see `context/PROGRESS.md`.)
 
 ## Changes
 
@@ -131,7 +131,7 @@ No migration, dependency or new test framework.
 | 3. Agents and skill (changes 8–17) | done |
 | 4. QA run and agent findings (read-only first) | done: read-only run, `test` and `refactor` analyses, write-mode run W01–W13 |
 | 5. User approves bugs, fixes, refactoring and tests | done (2026-12-29) |
-| 6. Fix and improve, one at a time | partly: tests and BUG-002 to BUG-007 done; BUG-008, BUG-001 and refactoring not started |
+| 6. Fix and improve, one at a time | partly: tests and BUG-002 to BUG-008 done; BUG-001 and refactoring not started |
 | 7. Verify | partly: per-bug checks and the Stage 2 checkpoint; no final verification |
 | 8. User review; final documentation | pending |
 

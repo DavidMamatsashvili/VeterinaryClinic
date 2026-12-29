@@ -10,6 +10,7 @@ A skill packages instructions and, when needed, supporting resources for a repea
 |---|---|
 | `evaluate-plan` | Reviews `context/PLAN.md` against `TASK.md` and writes `context/PLAN_REVIEW.md`. |
 | `qa-flows` | Browser QA scenarios, bug format, severity and evidence rules. |
+| `generate-changelog` | Creates or updates the root `CHANGELOG.md` from verified work and Git history. |
 
 ## Possible Future Skills
 

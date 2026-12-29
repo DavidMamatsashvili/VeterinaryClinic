@@ -71,7 +71,7 @@ A **blocking** question must be answered before the listed increment starts. A *
 | OQ-14 | §4 requires a documented guard per edge but states only two (reason for cancel, zero balance for `Paid`). Are there others (e.g. doctor assigned before `InProgress`, diagnosis before `Ready`)? | Non-blocking | INC-08, INC-09 | Add no guards beyond those in `TASK.md` and the role check. Assigned doctor is optional at booking. |
 | OQ-15 | After a rollback from `InProgress` or later to `CheckIn`, may the appointment be cancelled although treatment had started? What happens to its line items and payments? | Default applied (§3.4) | INC-17 | Proposed: an appointment that has ever been `InProgress` cannot be cancelled. |
 | OQ-16 | In which states may payments be recorded, and how is a wrongly entered payment corrected? | Default applied (§3.4) | INC-14 | Proposed: record in `Ready` only; correction not supported until decided. |
-| OQ-17 | §6 requires CRUD for all entities. What does "delete" (and "update") mean for appointments, payments, prescriptions, services, medications and employees without losing history? | Non-blocking | INC-03, INC-07, INC-08, INC-13, INC-14 | Services, medications and employees are deactivated, not physically removed. Delete of appointments and payments is not built until answered. |
+| OQ-17 | §6 requires CRUD for all entities. What does "delete" (and "update") mean for appointments, payments, prescriptions, services, medications and employees without losing history? | Non-blocking | INC-03, INC-07, INC-08, INC-13, INC-14 | Appointments and payments: decided, never deleted (§3.5). Services, medications and employees: deactivated, not physically removed, as a working default not recorded in `TASK.md`. |
 | OQ-18 | What happens to pets when an owner is soft-deleted? May an owner or pet with open appointments or unpaid balance be deleted? Do deleted records remain visible in history and search? | **Resolved for owners** 2026-12-28 (user); pets are OQ-31 | INC-04, INC-05, INC-08, INC-11 | Decision (`TASK.md` §5.1): owners are archived, never physically deleted; pets and history are kept and pets are not archived with them; no new appointments for an archived owner or their pets; archiving is blocked while the owner has open appointments; restoring gives the record back; history stays accessible to authorized staff. |
 | OQ-19 | Can a pet be moved to another owner? If so, under which owner do its earlier appointments appear? | **Resolved** 2026-12-28 (user) | INC-05, INC-08, INC-11 | Decision: transfer is an explicit operation. Medical history and earlier appointments stay with the pet; an owner's timeline shows only the appointments booked under that owner, so each appointment keeps its owner. |
 | OQ-31 | May a pet be deleted (archived) while it has open appointments, and where does an archived pet remain visible? | **Resolved** 2026-12-28 (user) | INC-05, INC-08 | Decision: as for owners. Archived, never physically deleted, restorable; not archivable while open appointments exist. |
@@ -572,6 +572,27 @@ Common to every increment: backend validation, backend authorization for each ne
 - **Completion criteria:** The pet card lists that pet's vaccinations with dates, matching the source chosen in OQ-7.
 - **Testing requirements:** Correct pet and date, empty state, soft-deleted pet history, authorization; for derived data, cancelled appointments handled as decided.
 
+### INC-21 — Appointment list shows only results for the selected filters (BUG-008)
+
+- **Status:** completed
+- **Goal:** The appointment table never shows rows from an earlier filter while the selected filters are loading or after their request fails.
+- **Requirements covered:** §5.2 table of appointments with filters. Source of the defect and expected behaviour: BUG-008 in `context/qa/BUGS.md`.
+- **Scope and outputs:** Frontend only: the appointment list (`frontend/src/AppointmentList.tsx`) and, if needed, `frontend/src/useLoaded.ts`; regression tests; the BUG-008 entry and summary row in `context/qa/BUGS.md`. Not included: backend or API changes, changes in behaviour of other screens that use `useLoaded`, a retry button, debouncing, caching, request cancellation or restyling.
+- **Dependencies:** Increments: INC-08. Blocking questions: none.
+- **Implementation steps:**
+  1. Write the regression tests and confirm that the loading and failure tests fail without the fix.
+  2. Tie what the list displays to the request for the currently selected filters.
+  3. Record the result in `context/qa/BUGS.md`.
+- **Completion criteria:**
+  - While the request for the selected filters is unanswered, including the first load, a visible loading indication is shown, with no appointment rows and no "No appointments." message.
+  - If that request is refused or fails, the error is shown, with no appointment rows, no "No appointments." message and no loading indication.
+  - When it succeeds, only its rows are shown, or "No appointments." if there are none, and no earlier error or loading indication remains.
+  - An earlier request that answers late does not replace the result of a later one.
+  - A session that has ended still returns the user to sign-in.
+  - Other screens that use `useLoaded` behave as before.
+- **Testing requirements:** Vitest tests of the appointment list for a delayed filter request, a failed filter request, success after a failure, and out-of-order responses. Existing tests are not weakened. `npm test`, `npm run lint` and `npm run build` pass.
+- **Browser verification (after the run, not part of the orchestrator's gates):** In the QA environment, repeat BUG-008: as an administrator, delay and then abort the filtered `GET /api/appointments` while changing **Status**, and save one screenshot of each. BUG-008 is marked Verified only after this passes.
+
 ### 6.1 Requirement coverage
 
 | `TASK.md` requirement | Increments |
@@ -581,7 +602,7 @@ Common to every increment: backend validation, backend authorization for each ne
 | §2 Pet Owner linked to pets and appointments | INC-05, 08, 11 (no owner login, OQ-6) |
 | §4 Lifecycle and transition rules | INC-09, 15, 17 |
 | §5.1 Owners and pets | INC-04, 05, 11, 19, 20 |
-| §5.2 Appointments | INC-08, 09, 10, 12, 13, 15, 18 |
+| §5.2 Appointments | INC-08, 09, 10, 12, 13, 15, 18, 21 |
 | §5.3 Catalogs and staff | INC-03, 07 |
 | §5.4 Totals and payments | INC-12, 14 |
 | §5.5 Search | INC-06 |
@@ -596,7 +617,7 @@ Common to every increment: backend validation, backend authorization for each ne
 | Item | State | Unblocked by |
 |---|---|---|
 | Pet owner login and owner-facing screens | Not planned (OQ-6 decided: no) | A new user decision |
-| Delete of appointments and payments; editing payments (§6 CRUD) | Blocked | OQ-16, OQ-17 |
+| Delete of appointments and payments; editing payments (§6 CRUD) | Not built: approved exception (§3.5, `TASK.md` §5) | A new user decision |
 | Working hours and double-booking checks | Not planned | OQ-10 |
 | Medication stock | Not planned | OQ-11 |
 | Stored invoice documents | Not planned | OQ-9 |
@@ -622,6 +643,8 @@ Common to every increment: backend validation, backend authorization for each ne
 | Date | Change |
 |---|---|
 | 2026-12-28 | Initial proposed plan: 20 increments, open questions OQ-1 to OQ-30, assumptions A-1 to A-7. |
+| 2026-12-30 | Documentation correction: OQ-17 and §6.2 now record the approved decision that appointments and payments are never deleted. No increment or behaviour changed. |
+| 2026-12-30 | Proposed INC-21 to fix BUG-008 (stale appointment rows while a filter loads or fails), status `pending`, awaiting the user's approval. No other increment changed. |
 | 2026-12-28 | The user defined the employee "rate" as a rating from 1 to 5 (OQ-12); renamed to `rating` and verified. Earlier entries keep the old wording. |
 | 2026-12-28 | Final review approved: §3.5 decisions recorded and implemented, review findings fixed, tests added. |
 | 2026-12-28 | The user approved continuing from INC-06 to INC-20 with sensible defaults (§3.4). All implemented and verified; status `completed`. |

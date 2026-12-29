@@ -17,6 +17,20 @@ The user must select exactly one increment by ID (for example `INC-04`) or exact
 
 For a bug, follow **Bug Fix Mode** and skip sections 1 to 4. Sections 5 and 6 apply to both.
 
+## Orchestrated Mode
+
+Applies only when the request starts with "Orchestrated mode" and names one increment and an attempt number. Everything else in this file applies, with these differences:
+
+- On attempt 2 or later the increment is `in_progress`; that is expected. Fix the findings given in the request, within the increment's scope.
+- Never set the increment to `completed` during an attempt. Leave it `in_progress`; review and tests come first.
+- In the increment's section of `context/PROGRESS.md`, headed `### <ID> — <title>`, record `Deviations: none`, or one `Deviation: ...` line for each departure from the plan's steps, interfaces or criteria. A noted deviation triggers planner Mode 2.
+- Do not stage or commit. The orchestrator does.
+- End with `IMPLEMENTATION: DONE` or `IMPLEMENTATION: BLOCKED`, the reason, and every file you created or changed.
+
+A request starting "Orchestrated close-out" comes after the gates passed: set only that increment to `completed` in `context/PLAN.md` and `context/PROGRESS.md`, add the evidence given in the request, and change nothing else.
+
+If the prompt is `SELF-CHECK`, reply `implementation ready` and do nothing else.
+
 ## Bug Fix Mode
 
 1. Read `TASK.md`, `CLAUDE.md`, the applicable rules and the bug in `context/qa/BUGS.md`.

@@ -239,6 +239,32 @@ npm run lint
 npm run e2e      # Windows with Edge and SQL Server; ports 5080, 5173 and 9333 free
 ```
 
+## Orchestrator
+
+`/run-orchestrator` is a Claude Code command that takes pending increments in `context/PLAN.md` through implementation, parallel code review and tests, and one commit each. After a run in which all of them pass, it updates `CHANGELOG.md` in a further commit. It never pushes.
+
+Prerequisites, besides those above:
+
+- Claude Code, started in the repository root, with the workspace trust dialog accepted. Without it the orchestrator's guard hook does not run.
+- Git.
+- The .NET 10 SDK, and Node.js 22.13 or later with npm. `node` must be on the path for the hooks.
+- A running SQL Server.
+- Microsoft Edge, and ports 5080, 5173 and 9333 free, for the end-to-end run.
+
+Set up once: `dotnet tool restore` in `backend/`, and `npm ci` in `frontend/`.
+
+Type these in Claude Code; only you can start the command:
+
+| Command | Effect |
+|---|---|
+| `/run-orchestrator --check` | Checks that every agent answers. Implements and commits nothing. |
+| `/run-orchestrator INC-xx` | Runs that increment. Several IDs may be given. |
+| `/run-orchestrator` | Runs every pending increment, in dependency order. |
+
+To run an increment it must be `pending` in `context/PLAN.md` with its dependencies `completed`, on a `feature/` branch with a clean working tree. The workflow, retry limit and recovery steps are in [.claude/agents/README.md](.claude/agents/README.md); the logging and guard hooks in [.claude/hooks/README.md](.claude/hooks/README.md).
+
+The hooks write the live tool log to `.claude/context/TOOLS_USED.md`, which Git ignores. The tracked [docs/task4/TOOLS_USED.md](docs/task4/TOOLS_USED.md) is a static excerpt of it and is not updated. The demonstration run is described in [docs/task4/INC-21-run.md](docs/task4/INC-21-run.md).
+
 ## Browser QA with Playwright MCP
 
 `.mcp.json` configures the `playwright` MCP server for Claude Code, pinned to `@playwright/mcp@0.0.88`:
